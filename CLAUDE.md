@@ -2,6 +2,19 @@
 
 Multi-tenant K-12 SaaS LMS. Django backend + Next.js frontend.
 
+## Feature Status
+
+- [x] Multi-tenancy, JWT auth, role-based access (4 roles)
+- [x] Dashboard with role-specific stats
+- [x] Courses — CRUD, enrollment, course cards
+- [x] Attendance — marking grid, session history, per-student summary
+- [x] Assignments — create, file upload submit, grading, submissions list
+- [x] Forum — threads, replies, pinning (teacher/admin only)
+- [ ] Parent Dashboard — consolidated child view with child selector
+- [ ] User Management UI — invite users, CSV bulk import
+- [ ] School Settings UI — name, logo, branding
+- [ ] Polish — responsive design, search, loading/empty states cleanup
+
 ## Commands
 
 - **Backend**: `cd backend && uv run python manage.py runserver`

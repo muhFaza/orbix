@@ -8,14 +8,22 @@ A multi-tenant Learning Management System (LMS) for K-12 schools, built as a Saa
 - **Frontend**: Next.js 16 (App Router) + shadcn/ui + Tailwind CSS
 - **Infrastructure**: Docker Compose
 
-## Features (MVP)
+## Feature Progress
 
-- **Multi-tenancy**: Row-level school isolation, role-based access (Admin, Teacher, Student, Parent)
-- **Courses**: CRUD, enrollment management, course cards with grade-level badges
-- **Attendance**: Teacher marking grid, session history, per-student summary with rates
-- **Assignments**: File upload submissions, teacher grading (in progress)
-- **Forum**: Per-course threaded discussions (in progress)
-- **Dashboard**: Role-specific stats (courses, attendance rate, pending assignments)
+| Feature | Backend | Frontend | Status |
+|---------|---------|----------|--------|
+| Multi-tenancy (row-level school isolation) | Done | Done | Ready |
+| JWT Auth (login, refresh, logout, token rotation) | Done | Done | Ready |
+| Role-based access (Admin, Teacher, Student, Parent) | Done | Done | Ready |
+| Dashboard (role-specific stats) | Done | Done | Ready |
+| Courses (CRUD, enrollment, course cards) | Done | Done | Ready |
+| Attendance (marking grid, history, summary) | Done | Done | Ready |
+| Assignments (create, submit, grade, submissions list) | Done | Done | Ready |
+| Forum (threads, replies, pinning) | Done | Done | Ready |
+| Parent Dashboard (consolidated child view) | Done | — | Planned |
+| User Management (invite, CSV import) | Done | — | Planned |
+| School Settings | Done | — | Planned |
+| Polish (responsive, search, loading states) | — | — | Planned |
 
 ## Quick Start
 
