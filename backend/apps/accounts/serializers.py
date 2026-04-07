@@ -153,3 +153,12 @@ class BulkImportSerializer(serializers.Serializer):
             User.objects.bulk_create(created_users)
 
         return {"created": len(created_users), "errors": errors}
+
+
+class ChildSerializer(serializers.ModelSerializer):
+    """Minimal representation of a parent's linked child."""
+
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name", "avatar"]
+        read_only_fields = fields

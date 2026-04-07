@@ -20,7 +20,7 @@ A multi-tenant Learning Management System (LMS) for K-12 schools, built as a Saa
 | Attendance (marking grid, history, summary) | Done | Done | Ready |
 | Assignments (create, submit, grade, submissions list) | Done | Done | Ready |
 | Forum (threads, replies, pinning) | Done | Done | Ready |
-| Parent Dashboard (consolidated child view) | Done | — | Planned |
+| Parent Dashboard (child selector, per-child stats/assignments) | Done | Done | Ready |
 | User Management (invite, CSV import) | Done | — | Planned |
 | School Settings | Done | — | Planned |
 | Polish (responsive, search, loading states) | — | — | Planned |

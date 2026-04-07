@@ -47,8 +47,20 @@ class CourseViewSet(SchoolFilterMixin, viewsets.ModelViewSet):
             return qs.filter(teacher=user)
         if user.role == "PARENT":
             from apps.accounts.models import ParentStudent
-            child_ids = ParentStudent.objects.filter(parent=user).values_list("student_id", flat=True)
-            return qs.filter(enrollments__student__in=child_ids, enrollments__status="active").distinct()
+            child_ids = list(
+                ParentStudent.objects.filter(parent=user, student__school=user.school).values_list("student_id", flat=True)
+            )
+            child_id = self.request.query_params.get("child_id")
+            if child_id:
+                try:
+                    child_id = int(child_id)
+                except (ValueError, TypeError):
+                    child_id = None
+                if child_id and child_id in child_ids:
+                    child_ids = [child_id]
+            return qs.filter(
+                enrollments__student__in=child_ids, enrollments__status="active"
+            ).distinct()
         # ADMIN sees all courses in the school (already filtered by mixin)
         return qs
 

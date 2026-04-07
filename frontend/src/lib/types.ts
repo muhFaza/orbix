@@ -98,6 +98,7 @@ export interface Assignment {
   created_by: number
   created_by_name: string
   submission_count: number
+  child_submission_status?: ChildSubmissionStatus[] | null
   created_at: string
   updated_at: string
 }
@@ -112,6 +113,8 @@ export interface Submission {
   score: number | null
   feedback: string
   graded_at: string | null
+  created_at: string
+  updated_at: string
 }
 
 export interface Thread {
@@ -171,4 +174,20 @@ export interface AuthTokens {
 export interface LoginCredentials {
   email: string
   password: string
+}
+
+export interface ParentChild {
+  id: number
+  email: string
+  first_name: string
+  last_name: string
+  avatar: string | null
+}
+
+export interface ChildSubmissionStatus {
+  student_id: number
+  student_name: string
+  submitted_at: string | null
+  score: number | null
+  graded_at: string | null
 }

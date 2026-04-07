@@ -13,6 +13,7 @@ from apps.core.permissions import IsAdmin
 
 from .serializers import (
     BulkImportSerializer,
+    ChildSerializer,
     InviteUserSerializer,
     UserMeSerializer,
     UserSerializer,
@@ -114,3 +115,19 @@ class BulkImportView(APIView):
         serializer.is_valid(raise_exception=True)
         result = serializer.save()
         return Response(result, status=status.HTTP_201_CREATED)
+
+
+class MyChildrenView(generics.ListAPIView):
+    """GET /api/users/me/children/ — list parent's linked children."""
+
+    serializer_class = ChildSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = None
+
+    def get_queryset(self):
+        if self.request.user.role != "PARENT":
+            return User.objects.none()
+        return User.objects.filter(
+            parent_links__parent=self.request.user,
+            school=self.request.user.school,
+        )

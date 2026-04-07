@@ -29,7 +29,16 @@ class DashboardView(APIView):
         elif role == "STUDENT":
             stats = self._student_stats(user)
         elif role == "PARENT":
-            stats = self._parent_stats(user)
+            child_id = request.query_params.get("child_id")
+            if child_id is not None:
+                try:
+                    int(child_id)
+                except (ValueError, TypeError):
+                    return Response(
+                        {"detail": "child_id must be a number."},
+                        status=400,
+                    )
+            stats = self._parent_stats(user, child_id=child_id)
         else:
             stats = {}
 
@@ -97,16 +106,32 @@ class DashboardView(APIView):
             "active_students": active_students,
         }
 
-    def _parent_stats(self, user):
-        children = ParentStudent.objects.filter(parent=user).values_list(
-            "student", flat=True
+    def _parent_stats(self, user, child_id=None):
+        school = user.school
+        children = list(
+            ParentStudent.objects.filter(
+                parent=user, student__school=school
+            ).values_list("student", flat=True)
         )
+        # Optionally narrow to a single child
+        if child_id:
+            try:
+                child_id = int(child_id)
+            except (ValueError, TypeError):
+                child_id = None
+            if child_id and child_id in children:
+                children = [child_id]
+
         enrolled_courses = Course.objects.filter(
-            enrollments__student__in=children, enrollments__status="active"
+            school=school,
+            enrollments__student__in=children,
+            enrollments__status="active",
         ).distinct()
         total_courses = enrolled_courses.count()
         attendance_rate = self._calc_attendance_rate(
-            AttendanceRecord.objects.filter(student__in=children)
+            AttendanceRecord.objects.filter(
+                student__in=children, session__course__school=school
+            )
         )
         pending_assignments = Assignment.objects.filter(
             course__in=enrolled_courses, due_date__gte=timezone.now()

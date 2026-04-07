@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { BookOpen, Users as UsersIcon, AlertCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
+import { ChildSelector } from '@/components/shared/child-selector'
 import { useAuth } from '@/hooks/use-auth'
 import { useApi } from '@/hooks/use-api'
 import { CreateCourseDialog } from '@/components/courses/create-course-dialog'
@@ -26,8 +28,15 @@ function getGradeLabel(grade_level: string): string {
 
 export default function CoursesPage() {
   const { role } = useAuth()
+  const searchParams = useSearchParams()
+  const childId = searchParams.get('child')
   const canCreate = role === 'ADMIN' || role === 'TEACHER'
-  const { data, error, isLoading, refetch } = useApi<PaginatedResponse<Course>>('/courses/')
+
+  const coursesUrl =
+    role === 'PARENT' && childId
+      ? `/courses/?child_id=${childId}`
+      : '/courses/'
+  const { data, error, isLoading, refetch } = useApi<PaginatedResponse<Course>>(coursesUrl)
   const courses = data?.results ?? []
 
   return (
@@ -36,9 +45,10 @@ export default function CoursesPage() {
         title="Courses"
         description="Browse and manage your enrolled courses."
         action={
-          canCreate ? (
-            <CreateCourseDialog onCreated={refetch} />
-          ) : undefined
+          <div className="flex items-center gap-2">
+            <ChildSelector />
+            {canCreate && <CreateCourseDialog onCreated={refetch} />}
+          </div>
         }
       />
 
@@ -86,7 +96,7 @@ export default function CoursesPage() {
           {courses.map((course) => {
             const gradeLabel = getGradeLabel(course.grade_level)
             return (
-              <Link key={course.id} href={`/courses/${course.id}`}>
+              <Link key={course.id} href={`/courses/${course.id}${childId ? `?child=${childId}` : ''}`}>
                 <Card className="group cursor-pointer transition-all duration-200 hover:border-teal/20 hover:shadow-md hover:shadow-teal/5">
                   <CardContent className="p-5">
                     <div className="flex items-start justify-between">

@@ -38,7 +38,48 @@ class AssignmentListCreateView(APIView):
             course_id=course_pk,
             course__school=request.user.school,
         ).select_related("created_by")
-        serializer = AssignmentSerializer(assignments, many=True)
+
+        context = {"request": request}
+
+        # For parents: attach child submission data to avoid N+1
+        if request.user.role == "PARENT":
+            from apps.accounts.models import ParentStudent
+            child_ids = list(
+                ParentStudent.objects.filter(
+                    parent=request.user,
+                    student__school=request.user.school,
+                ).values_list("student_id", flat=True)
+            )
+
+            # Verify at least one child is enrolled in this course
+            if not Enrollment.objects.filter(
+                course_id=course_pk, student_id__in=child_ids, status="active"
+            ).exists():
+                return Response(
+                    {"detail": "None of your children are enrolled in this course."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+            child_id = request.query_params.get("child_id")
+            if child_id:
+                try:
+                    child_id = int(child_id)
+                except (ValueError, TypeError):
+                    child_id = None
+                if child_id and child_id in child_ids:
+                    child_ids = [child_id]
+
+            subs = Submission.objects.filter(
+                assignment__course_id=course_pk,
+                student_id__in=child_ids,
+            ).select_related("student")
+
+            child_submissions = {}
+            for sub in subs:
+                child_submissions.setdefault(sub.assignment_id, []).append(sub)
+            context["child_submissions"] = child_submissions
+
+        serializer = AssignmentSerializer(assignments, many=True, context=context)
         return Response(serializer.data)
 
     def post(self, request, course_pk):
@@ -135,7 +176,7 @@ class SubmissionCreateView(APIView):
 class SubmissionListView(APIView):
     """GET /api/assignments/:id/submissions/ — list submissions for an assignment."""
 
-    permission_classes = [IsAuthenticated, IsAdminOrTeacher]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request, assignment_pk):
         if not request.user.school:
@@ -143,16 +184,32 @@ class SubmissionListView(APIView):
 
         assignment = Assignment.objects.filter(
             id=assignment_pk, course__school=request.user.school
-        ).first()
+        ).select_related("course__teacher").first()
         if not assignment:
             return Response({"detail": "Assignment not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        if request.user.role == "TEACHER" and (not assignment.course.teacher or assignment.course.teacher != request.user):
-            return Response({"detail": "Not your course."}, status=status.HTTP_403_FORBIDDEN)
+        if request.user.role == "TEACHER":
+            if not assignment.course.teacher or assignment.course.teacher != request.user:
+                return Response({"detail": "Not your course."}, status=status.HTTP_403_FORBIDDEN)
+            submissions = Submission.objects.filter(assignment=assignment).select_related("student")
+        elif request.user.role == "PARENT":
+            from apps.accounts.models import ParentStudent
+            child_ids = ParentStudent.objects.filter(
+                parent=request.user,
+                student__school=request.user.school,
+            ).values_list("student_id", flat=True)
+            submissions = Submission.objects.filter(
+                assignment=assignment, student_id__in=child_ids
+            ).select_related("student")
+        elif request.user.role == "STUDENT":
+            submissions = Submission.objects.filter(
+                assignment=assignment, student=request.user
+            ).select_related("student")
+        elif request.user.role == "ADMIN":
+            submissions = Submission.objects.filter(assignment=assignment).select_related("student")
+        else:
+            return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
 
-        submissions = Submission.objects.filter(
-            assignment=assignment
-        ).select_related("student")
         serializer = SubmissionSerializer(submissions, many=True)
         return Response(serializer.data)
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { FileText, ChevronDown, ChevronRight, Clock, AlertCircle } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -39,9 +40,13 @@ interface AssignmentListProps {
 }
 
 export function AssignmentList({ courseId, role }: AssignmentListProps) {
-  const { data, isLoading, error, refetch } = useApi<Assignment[]>(
-    `/courses/${courseId}/assignments/`
-  )
+  const searchParams = useSearchParams()
+  const childId = searchParams.get('child')
+  const assignmentsUrl =
+    role === 'PARENT' && childId
+      ? `/courses/${courseId}/assignments/?child_id=${childId}`
+      : `/courses/${courseId}/assignments/`
+  const { data, isLoading, error, refetch } = useApi<Assignment[]>(assignmentsUrl)
   const [expandedId, setExpandedId] = useState<number | null>(null)
 
   const isTeacherOrAdmin = role === 'TEACHER' || role === 'ADMIN'
@@ -138,6 +143,31 @@ export function AssignmentList({ courseId, role }: AssignmentListProps) {
                     <Badge variant="secondary" className={badge.className}>
                       {badge.label}
                     </Badge>
+
+                    {/* Parent: child submission status */}
+                    {role === 'PARENT' && assignment.child_submission_status && (
+                      <div className="flex items-center gap-1.5">
+                        {assignment.child_submission_status.map((cs) => (
+                          <Badge
+                            key={cs.student_id}
+                            variant="secondary"
+                            className={
+                              cs.score !== null
+                                ? 'bg-emerald-500/10 text-emerald-600'
+                                : cs.submitted_at
+                                  ? 'bg-blue-500/10 text-blue-600'
+                                  : 'bg-muted text-muted-foreground'
+                            }
+                          >
+                            {cs.score !== null
+                              ? `${cs.student_name.split(' ')[0]}: ${cs.score}/${assignment.max_score}`
+                              : cs.submitted_at
+                                ? `${cs.student_name.split(' ')[0]}: Submitted`
+                                : `${cs.student_name.split(' ')[0]}: Pending`}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
 
                     {/* Student: submit button */}
                     {role === 'STUDENT' && (

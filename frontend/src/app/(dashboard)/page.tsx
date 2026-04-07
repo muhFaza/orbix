@@ -1,5 +1,6 @@
 'use client'
 
+import { useSearchParams } from 'next/navigation'
 import {
   BookOpen,
   ClipboardCheck,
@@ -12,6 +13,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ChildSelector } from '@/components/shared/child-selector'
 import { useAuth } from '@/hooks/use-auth'
 import { useApi } from '@/hooks/use-api'
 import type { DashboardStats } from '@/lib/types'
@@ -45,19 +47,28 @@ const statConfig = [
 ]
 
 export default function DashboardPage() {
-  const { user } = useAuth()
-  const { data, error, isLoading } = useApi<DashboardStats>('/dashboard/')
+  const { user, role } = useAuth()
+  const searchParams = useSearchParams()
+  const childId = searchParams.get('child')
+  const dashboardUrl =
+    role === 'PARENT' && childId
+      ? `/dashboard/?child_id=${childId}`
+      : '/dashboard/'
+  const { data, error, isLoading } = useApi<DashboardStats>(dashboardUrl)
 
   return (
     <div className="stagger-children space-y-8">
       {/* Greeting */}
-      <div>
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
-          Welcome back, {user?.first_name || 'there'}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Here&apos;s what&apos;s happening across your courses today.
-        </p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground">
+            Welcome back, {user?.first_name || 'there'}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Here&apos;s what&apos;s happening across your courses today.
+          </p>
+        </div>
+        <ChildSelector />
       </div>
 
       {/* Stat cards */}
@@ -90,7 +101,7 @@ export default function DashboardPage() {
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                        {stat.label}
+                        {role === 'PARENT' && stat.key === 'active_students' ? 'Children' : stat.label}
                       </p>
                       <p className="mt-2 font-heading text-3xl font-bold tracking-tight">
                         {data?.stats[stat.key] ?? 0}

@@ -10,7 +10,7 @@ Multi-tenant K-12 SaaS LMS. Django backend + Next.js frontend.
 - [x] Attendance — marking grid, session history, per-student summary
 - [x] Assignments — create, file upload submit, grading, submissions list
 - [x] Forum — threads, replies, pinning (teacher/admin only)
-- [ ] Parent Dashboard — consolidated child view with child selector
+- [x] Parent Dashboard — child selector, per-child stats, assignment status badges
 - [ ] User Management UI — invite users, CSV bulk import
 - [ ] School Settings UI — name, logo, branding
 - [ ] Polish — responsive design, search, loading/empty states cleanup

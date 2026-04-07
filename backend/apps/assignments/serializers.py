@@ -10,6 +10,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
 
     created_by_name = serializers.SerializerMethodField()
     submission_count = serializers.SerializerMethodField()
+    child_submission_status = serializers.SerializerMethodField()
 
     class Meta:
         model = Assignment
@@ -23,6 +24,7 @@ class AssignmentSerializer(serializers.ModelSerializer):
             "created_by",
             "created_by_name",
             "submission_count",
+            "child_submission_status",
             "created_at",
             "updated_at",
         ]
@@ -35,6 +37,21 @@ class AssignmentSerializer(serializers.ModelSerializer):
 
     def get_submission_count(self, obj) -> int:
         return obj.submissions.count()
+
+    def get_child_submission_status(self, obj):
+        subs = self.context.get("child_submissions", {}).get(obj.id, [])
+        if not subs:
+            return None
+        return [
+            {
+                "student_id": s.student_id,
+                "student_name": f"{s.student.first_name} {s.student.last_name}",
+                "submitted_at": s.submitted_at.isoformat() if s.submitted_at else None,
+                "score": float(s.score) if s.score is not None else None,
+                "graded_at": s.graded_at.isoformat() if s.graded_at else None,
+            }
+            for s in subs
+        ]
 
 
 class AssignmentCreateSerializer(serializers.ModelSerializer):
