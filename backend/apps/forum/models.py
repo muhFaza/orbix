@@ -16,7 +16,9 @@ class Thread(BaseModel):
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="threads",
     )
     title = models.CharField(max_length=255)
@@ -40,7 +42,9 @@ class Reply(BaseModel):
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="replies",
     )
     body = models.TextField()

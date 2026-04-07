@@ -23,6 +23,8 @@ class ReplySerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "thread", "author", "created_at"]
 
     def get_author_name(self, obj) -> str:
+        if not obj.author:
+            return "Deleted User"
         return f"{obj.author.first_name} {obj.author.last_name}"
 
 
@@ -57,6 +59,8 @@ class ThreadSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "course", "author", "created_at", "updated_at"]
 
     def get_author_name(self, obj) -> str:
+        if not obj.author:
+            return "Deleted User"
         return f"{obj.author.first_name} {obj.author.last_name}"
 
     def get_reply_count(self, obj) -> int:

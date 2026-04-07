@@ -29,6 +29,8 @@ class AssignmentSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "course", "created_by", "created_at", "updated_at"]
 
     def get_created_by_name(self, obj) -> str:
+        if not obj.created_by:
+            return "Unknown"
         return f"{obj.created_by.first_name} {obj.created_by.last_name}"
 
     def get_submission_count(self, obj) -> int:

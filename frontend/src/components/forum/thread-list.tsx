@@ -230,7 +230,7 @@ function ThreadReplies({ threadId, onReplyAdded }: { threadId: number; onReplyAd
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault()
-                if (replyBody.trim()) handleSubmitReply(e)
+                if (replyBody.trim() && !submitting) handleSubmitReply(e)
               }
             }}
           />

@@ -85,9 +85,7 @@ function SubmitDialogContent({
     try {
       const formData = new FormData()
       formData.append('file', file)
-      await api.post<Submission>(`/assignments/${assignmentId}/submit/`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      await api.post<Submission>(`/assignments/${assignmentId}/submit/`, formData)
       onClose()
       onSubmitted()
     } catch (err: unknown) {

@@ -1,5 +1,6 @@
 """Views for the assignments app."""
 
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.parsers import MultiPartParser
@@ -54,7 +55,7 @@ class AssignmentListCreateView(APIView):
             )
 
         # Teachers can only create assignments for their own courses
-        if request.user.role == "TEACHER" and course.teacher != request.user:
+        if request.user.role == "TEACHER" and (not course.teacher or course.teacher != request.user):
             return Response(
                 {"detail": "You can only create assignments for your own courses."},
                 status=status.HTTP_403_FORBIDDEN,
@@ -104,25 +105,31 @@ class SubmissionCreateView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        # Check if already submitted
-        if Submission.objects.filter(
-            assignment=assignment, student=request.user
-        ).exists():
+        try:
+            with transaction.atomic():
+                if Submission.objects.filter(
+                    assignment=assignment, student=request.user
+                ).exists():
+                    return Response(
+                        {"detail": "You have already submitted this assignment."},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                serializer = SubmissionCreateSerializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+                submission = serializer.save(
+                    assignment=assignment,
+                    student=request.user,
+                )
+                return Response(
+                    SubmissionSerializer(submission).data,
+                    status=status.HTTP_201_CREATED,
+                )
+        except IntegrityError:
             return Response(
                 {"detail": "You have already submitted this assignment."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-        serializer = SubmissionCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        submission = serializer.save(
-            assignment=assignment,
-            student=request.user,
-        )
-        return Response(
-            SubmissionSerializer(submission).data,
-            status=status.HTTP_201_CREATED,
-        )
 
 
 class SubmissionListView(APIView):
@@ -140,7 +147,7 @@ class SubmissionListView(APIView):
         if not assignment:
             return Response({"detail": "Assignment not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        if request.user.role == "TEACHER" and assignment.course.teacher != request.user:
+        if request.user.role == "TEACHER" and (not assignment.course.teacher or assignment.course.teacher != request.user):
             return Response({"detail": "Not your course."}, status=status.HTTP_403_FORBIDDEN)
 
         submissions = Submission.objects.filter(

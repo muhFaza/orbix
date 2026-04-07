@@ -20,7 +20,9 @@ class Assignment(BaseModel):
     max_score = models.DecimalField(max_digits=6, decimal_places=2)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="created_assignments",
     )
 
