@@ -56,9 +56,29 @@ Runs on `http://localhost:3000`.
 
 ### Docker (both + PostgreSQL)
 
+Requires [Docker](https://docs.docker.com/get-docker/) and Docker Compose.
+
 ```bash
-docker-compose up
+# 1. Build and start all services (PostgreSQL + Django + Next.js)
+docker-compose up --build
+
+# 2. In a separate terminal, run migrations inside the backend container
+docker-compose exec backend uv run python manage.py migrate
+
+# 3. (Optional) Create a superuser
+docker-compose exec backend uv run python manage.py createsuperuser
 ```
+
+This starts:
+- **PostgreSQL** on `localhost:5432` (user: `orbix`, password: `orbix`, db: `orbix`)
+- **Django backend** on `http://localhost:8000` (connected to PostgreSQL)
+- **Next.js frontend** on `http://localhost:3000` (proxies API to backend)
+
+To stop: `docker-compose down` (add `-v` to also remove the database volume).
+
+To rebuild after code changes: `docker-compose up --build`.
+
+**Environment variables** are pre-configured in `docker-compose.yml` for local development. For production, create a `.env` file based on `.env.example` and update secrets.
 
 ### Seed Data
 
