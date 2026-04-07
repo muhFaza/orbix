@@ -16,6 +16,7 @@ import { MarkAttendanceDialog } from '@/components/attendance/mark-attendance-di
 import { SessionList } from '@/components/attendance/session-list'
 import { AttendanceSummaryTable } from '@/components/attendance/summary-table'
 import { AssignmentList } from '@/components/assignments/assignment-list'
+import { ThreadList } from '@/components/forum/thread-list'
 import { getInitials } from '@/lib/utils'
 import { STATUS_BADGE } from '@/lib/constants'
 import type { Course, CourseStudent, AttendanceSessionFull } from '@/lib/types'
@@ -241,13 +242,9 @@ export default function CourseDetailPage({
           <AssignmentList courseId={id} role={role!} userId={user?.id ?? 0} />
         </TabsContent>
 
-        {/* Forum tab - placeholder */}
+        {/* Forum tab */}
         <TabsContent value="forum" className="mt-6">
-          <EmptyState
-            icon={BookOpen}
-            title="Course forum"
-            description="Discussion threads and replies for this course will appear here."
-          />
+          <ThreadList courseId={id} role={role!} userId={user?.id ?? 0} />
         </TabsContent>
       </Tabs>
     </div>
