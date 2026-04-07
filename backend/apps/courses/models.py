@@ -16,7 +16,8 @@ class Course(BaseModel):
     )
     teacher = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="taught_courses",
     )
     title = models.CharField(max_length=255)

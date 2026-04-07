@@ -18,6 +18,11 @@ urlpatterns = [
         name="submission-create",
     ),
     path(
+        "assignments/<int:assignment_pk>/submissions/",
+        views.SubmissionListView.as_view(),
+        name="submission-list",
+    ),
+    path(
         "assignments/<int:assignment_pk>/submissions/<int:submission_pk>/",
         views.GradeSubmissionView.as_view(),
         name="submission-grade",

@@ -111,9 +111,10 @@ class BulkImportSerializer(serializers.Serializer):
             )
 
         school = self.context["request"].user.school
-        # Pre-fetch existing emails to avoid per-row queries
+        # Pre-fetch existing emails globally (email is unique across all schools)
+        csv_emails = [row.get("email", "").strip() for row in rows if row.get("email")]
         existing_emails = set(
-            User.objects.filter(school=school).values_list("email", flat=True)
+            User.objects.filter(email__in=csv_emails).values_list("email", flat=True)
         )
         created_users = []
         errors = []

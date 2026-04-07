@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { DM_Sans, Plus_Jakarta_Sans, Space_Mono } from 'next/font/google'
+import { AuthProvider } from '@/hooks/use-auth'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
@@ -40,7 +41,9 @@ export default function RootLayout({
       className={`${dmSans.variable} ${plusJakarta.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground" suppressHydrationWarning>
-        {children}
+        <AuthProvider>
+          {children}
+        </AuthProvider>
         <Toaster />
       </body>
     </html>

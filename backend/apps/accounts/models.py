@@ -36,7 +36,7 @@ class User(AbstractUser):
     )
     school = models.ForeignKey(
         "schools.School",
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="members",

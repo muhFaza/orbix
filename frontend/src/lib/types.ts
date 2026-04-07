@@ -7,7 +7,10 @@ export interface User {
   last_name: string
   role: UserRole
   school: number
+  school_name?: string
   avatar: string | null
+  is_active?: boolean
+  date_joined?: string
 }
 
 export interface School {
@@ -63,7 +66,9 @@ export interface DashboardStats {
 export interface Enrollment {
   id: number
   course: number
-  student: User
+  student: number
+  student_name: string
+  student_email: string
   enrolled_at: string
   status: 'active' | 'dropped'
 }
@@ -78,7 +83,8 @@ export interface AttendanceSession {
 export interface AttendanceRecord {
   id: number
   session: number
-  student: User
+  student: number
+  student_name: string
   status: 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED'
 }
 
@@ -90,12 +96,17 @@ export interface Assignment {
   due_date: string
   max_score: number
   created_by: number
+  created_by_name: string
+  submission_count: number
+  created_at: string
+  updated_at: string
 }
 
 export interface Submission {
   id: number
   assignment: number
-  student: User
+  student: number
+  student_name: string
   file: string
   submitted_at: string
   score: number | null
@@ -106,7 +117,8 @@ export interface Submission {
 export interface Thread {
   id: number
   course: number
-  author: User
+  author: number
+  author_name: string
   title: string
   body: string
   is_pinned: boolean
@@ -117,7 +129,8 @@ export interface Thread {
 export interface Reply {
   id: number
   thread: number
-  author: User
+  author: number
+  author_name: string
   body: string
   created_at: string
 }

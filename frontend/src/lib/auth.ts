@@ -37,11 +37,14 @@ export async function refreshToken(): Promise<string | null> {
   if (!refresh) return null
 
   try {
-    const { data } = await api.post<{ access: string }>(
+    const { data } = await api.post<{ access: string; refresh?: string }>(
       '/auth/refresh/',
       { refresh }
     )
     localStorage.setItem('access_token', data.access)
+    if (data.refresh) {
+      localStorage.setItem('refresh_token', data.refresh)
+    }
     return data.access
   } catch {
     localStorage.removeItem('access_token')

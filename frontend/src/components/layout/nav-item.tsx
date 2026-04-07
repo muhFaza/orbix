@@ -14,7 +14,9 @@ interface NavItemProps {
 
 export function NavItem({ href, label, icon: Icon, collapsed }: NavItemProps) {
   const pathname = usePathname()
-  const isActive = pathname === href || pathname.startsWith(`${href}/`)
+  const isActive = href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <Link

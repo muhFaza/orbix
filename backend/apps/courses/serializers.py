@@ -34,6 +34,8 @@ class CourseSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "school", "enrolled_count", "created_at", "updated_at"]
 
     def get_teacher_name(self, obj) -> str:
+        if not obj.teacher:
+            return "Unassigned"
         return f"{obj.teacher.first_name} {obj.teacher.last_name}"
 
     def get_enrolled_count(self, obj) -> int:

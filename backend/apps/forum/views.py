@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.courses.models import Course
+
 from .models import Reply, Thread
 from .serializers import (
     ReplyCreateSerializer,
@@ -22,6 +24,9 @@ class ThreadListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, course_pk):
+        if not request.user.school:
+            return Response({"detail": "No school assigned."}, status=status.HTTP_403_FORBIDDEN)
+
         threads = Thread.objects.filter(
             course_id=course_pk,
             course__school=request.user.school,
@@ -30,12 +35,22 @@ class ThreadListCreateView(APIView):
         return Response(serializer.data)
 
     def post(self, request, course_pk):
+        if not request.user.school:
+            return Response({"detail": "No school assigned."}, status=status.HTTP_403_FORBIDDEN)
+
+        course = Course.objects.filter(id=course_pk, school=request.user.school).first()
+        if not course:
+            return Response({"detail": "Course not found."}, status=status.HTTP_404_NOT_FOUND)
+
         serializer = ThreadCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        thread = serializer.save(
-            course_id=course_pk,
-            author=request.user,
-        )
+        thread = serializer.save(course=course, author=request.user)
+
+        # W3: Only teachers/admins can pin threads
+        if request.user.role not in ("TEACHER", "ADMIN") and thread.is_pinned:
+            thread.is_pinned = False
+            thread.save(update_fields=["is_pinned"])
+
         return Response(
             ThreadSerializer(thread).data,
             status=status.HTTP_201_CREATED,
@@ -50,6 +65,9 @@ class ReplyListCreateView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, thread_pk):
+        if not request.user.school:
+            return Response({"detail": "No school assigned."}, status=status.HTTP_403_FORBIDDEN)
+
         replies = Reply.objects.filter(
             thread_id=thread_pk,
             thread__course__school=request.user.school,
@@ -58,7 +76,9 @@ class ReplyListCreateView(APIView):
         return Response(serializer.data)
 
     def post(self, request, thread_pk):
-        # Verify the thread belongs to the user's school
+        if not request.user.school:
+            return Response({"detail": "No school assigned."}, status=status.HTTP_403_FORBIDDEN)
+
         thread = Thread.objects.filter(
             id=thread_pk,
             course__school=request.user.school,
@@ -72,10 +92,7 @@ class ReplyListCreateView(APIView):
 
         serializer = ReplyCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        reply = serializer.save(
-            thread=thread,
-            author=request.user,
-        )
+        reply = serializer.save(thread=thread, author=request.user)
         return Response(
             ReplySerializer(reply).data,
             status=status.HTTP_201_CREATED,

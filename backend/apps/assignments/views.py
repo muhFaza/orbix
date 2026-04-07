@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.permissions import IsAdminOrTeacher
-from apps.courses.models import Course
+from apps.courses.models import Course, Enrollment
 
 from .models import Assignment, Submission
 from .serializers import (
@@ -96,6 +96,14 @@ class SubmissionCreateView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        if not Enrollment.objects.filter(
+            course=assignment.course, student=request.user, status="active"
+        ).exists():
+            return Response(
+                {"detail": "You are not enrolled in this course."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
         # Check if already submitted
         if Submission.objects.filter(
             assignment=assignment, student=request.user
@@ -115,6 +123,31 @@ class SubmissionCreateView(APIView):
             SubmissionSerializer(submission).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class SubmissionListView(APIView):
+    """GET /api/assignments/:id/submissions/ — list submissions for an assignment."""
+
+    permission_classes = [IsAuthenticated, IsAdminOrTeacher]
+
+    def get(self, request, assignment_pk):
+        if not request.user.school:
+            return Response({"detail": "No school assigned."}, status=status.HTTP_403_FORBIDDEN)
+
+        assignment = Assignment.objects.filter(
+            id=assignment_pk, course__school=request.user.school
+        ).first()
+        if not assignment:
+            return Response({"detail": "Assignment not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        if request.user.role == "TEACHER" and assignment.course.teacher != request.user:
+            return Response({"detail": "Not your course."}, status=status.HTTP_403_FORBIDDEN)
+
+        submissions = Submission.objects.filter(
+            assignment=assignment
+        ).select_related("student")
+        serializer = SubmissionSerializer(submissions, many=True)
+        return Response(serializer.data)
 
 
 class GradeSubmissionView(APIView):

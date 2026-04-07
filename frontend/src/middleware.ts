@@ -1,30 +1,16 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-// Routes that don't require authentication
-const publicRoutes = ['/login', '/register', '/forgot-password']
-
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
-
-  // Allow public routes
-  if (publicRoutes.some((route) => pathname.startsWith(route))) {
-    return NextResponse.next()
-  }
-
-  // Allow static files and API routes
-  if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
-    pathname.includes('.')
-  ) {
-    return NextResponse.next()
-  }
-
-  // Check for access token in cookies or defer to client-side check
-  // Since we use localStorage, the actual auth check happens client-side.
-  // This middleware handles the basic redirect structure.
-  // For a production app, you'd use httpOnly cookies instead.
+/**
+ * Auth is enforced client-side via the AuthProvider in the dashboard layout.
+ * JWT tokens are stored in localStorage (not httpOnly cookies), so the
+ * middleware cannot verify auth server-side. The dashboard layout's
+ * DashboardShell component redirects unauthenticated users to /login.
+ *
+ * For production, consider migrating to httpOnly cookie-based tokens
+ * and adding server-side verification here.
+ */
+export function middleware(_request: NextRequest) {
   return NextResponse.next()
 }
 
