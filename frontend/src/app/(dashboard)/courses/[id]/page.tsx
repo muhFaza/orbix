@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { MarkAttendanceDialog } from '@/components/attendance/mark-attendance-dialog'
 import { SessionList } from '@/components/attendance/session-list'
 import { AttendanceSummaryTable } from '@/components/attendance/summary-table'
+import { AssignmentList } from '@/components/assignments/assignment-list'
 import { getInitials } from '@/lib/utils'
 import { STATUS_BADGE } from '@/lib/constants'
 import type { Course, CourseStudent, AttendanceSessionFull } from '@/lib/types'
@@ -235,13 +236,9 @@ export default function CourseDetailPage({
           )}
         </TabsContent>
 
-        {/* Assignments tab - placeholder */}
+        {/* Assignments tab */}
         <TabsContent value="assignments" className="mt-6">
-          <EmptyState
-            icon={BookOpen}
-            title="Course assignments"
-            description="Assignments, submissions, and grades for this course will be managed here."
-          />
+          <AssignmentList courseId={id} role={role!} userId={user?.id ?? 0} />
         </TabsContent>
 
         {/* Forum tab - placeholder */}
